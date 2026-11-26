@@ -1,6 +1,7 @@
 # Python
 __pycache__/
 *.pyc
+spark.log
 
 # البيئة الافتراضية (مهم جداً)
 venv/

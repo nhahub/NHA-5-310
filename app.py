@@ -13,23 +13,22 @@ ICONS = {"Normal": "🟢", "Warning": "🟡", "Critical": "🔴"}
 TABLE_H = 320  # ارتفاع ثابت للجداول عشان متتنطش وتختفي
 
 # ---------------- Style + Background ----------------
+# مفيش أي لون ثابت للخلفية أو الكلام هنا: الخلفية والنص بيجوا من ثيم Streamlit نفسه
+# (فبيتغيروا فوراً لما تدوس Light/Dark من غير ريفريش)، واحنا بنضيف فوقيهم بس
+# طبقة شفافة (تركواز/أزرق) ونمط ECG، وكروت بلون رمادي شفاف بيشتغل على الفاتح والغامق.
 st.markdown("""
 <style>
-/* ===== Background: medical gradient + ECG pattern ===== */
-.stApp {
-    background: linear-gradient(135deg, #0a1220 0%, #0e2740 45%, #0b3b3c 100%);
-    background-attachment: fixed;
-}
+/* ===== Background: ECG pattern + medical tint (شفافة عشان تشتغل مع الاتنين) ===== */
 .stApp::before {
     content: "";
     position: fixed; inset: 0; pointer-events: none; z-index: 0;
     background-image:
-        url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='700' height='220' viewBox='0 0 700 220'><path d='M0 110 H200 L220 110 L236 45 L258 175 L280 75 L296 110 H700' fill='none' stroke='deepskyblue' stroke-opacity='0.10' stroke-width='2'/></svg>"),
-        url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'><path d='M50 20h20v30h30v20H70v30H50V70H20V50h30z' fill='white' fill-opacity='0.025'/></svg>");
-    background-repeat: repeat, repeat;
+        url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='700' height='220' viewBox='0 0 700 220'><path d='M0 110 H200 L220 110 L236 45 L258 175 L280 75 L296 110 H700' fill='none' stroke='deepskyblue' stroke-opacity='0.18' stroke-width='2'/></svg>"),
+        url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'><path d='M50 20h20v30h30v20H70v30H50V70H20V50h30z' fill='teal' fill-opacity='0.05'/></svg>"),
+        linear-gradient(135deg, rgba(14,165,233,.16) 0%, rgba(13,148,136,.10) 50%, rgba(16,185,129,.16) 100%);
+    background-repeat: repeat, repeat, no-repeat;
 }
 header[data-testid="stHeader"] {background: transparent;}
-section[data-testid="stSidebar"] {background: rgba(8, 15, 28, .88);}
 .block-container {padding-top: 1.5rem; position: relative; z-index: 1;}
 
 /* ===== منع الاختفاء/الشفافية وقت الـ refresh ===== */
@@ -40,17 +39,18 @@ div[data-stale="true"], .stale-element, [data-testid="stale-element"] {
 /* ===== Components ===== */
 .banner {padding: 18px 24px; border-radius: 14px; color: white;
          display: flex; justify-content: space-between; align-items: center;
-         box-shadow: 0 6px 24px rgba(0,0,0,.35);}
+         box-shadow: 0 6px 24px rgba(0,0,0,.25);}
 .banner h2 {margin: 0; color: white;}
 .banner span {opacity: .92; font-size: 14px;}
-.card {background: rgba(255,255,255,.07); backdrop-filter: blur(6px);
+.card {background: rgba(128,128,128,.13); backdrop-filter: blur(6px);
        border-radius: 12px; padding: 14px 16px;
-       border-left: 6px solid var(--c); box-shadow: 0 4px 14px rgba(0,0,0,.25);}
+       border: 1px solid rgba(128,128,128,.22);
+       border-left: 6px solid var(--c); box-shadow: 0 4px 14px rgba(0,0,0,.12);}
 .card .label {font-size: 13px; opacity: .75;}
 .card .value {font-size: 26px; font-weight: 700;}
 .strip {display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px;}
-.chip {background: rgba(255,255,255,.08); border-radius: 999px; padding: 4px 12px;
-       font-size: 13px; border: 1px solid rgba(255,255,255,.12);}
+.chip {background: rgba(128,128,128,.15); border-radius: 999px; padding: 4px 12px;
+       font-size: 13px; border: 1px solid rgba(128,128,128,.28);}
 </style>
 """, unsafe_allow_html=True)
 
@@ -82,15 +82,16 @@ def chart(df, column, title, warn, crit, x="reading_time"):
         return
     fig = go.Figure()
     fig.add_trace(go.Scatter(x=df[x], y=df[column], mode="lines+markers",
-                             line=dict(color="#38bdf8", width=2), marker=dict(size=4)))
+                             line=dict(color="#0ea5e9", width=2), marker=dict(size=4)))
     fig.add_hline(y=warn, line_dash="dot", line_color=COLORS["Warning"],
                   annotation_text="Warning", annotation_position="top left")
     fig.add_hline(y=crit, line_dash="dot", line_color=COLORS["Critical"],
                   annotation_text="Critical", annotation_position="top left")
+    # ألوان الخطوط والنصوص بتيجي من ثيم Streamlit (theme="streamlit") فبتتغير لوحدها
     fig.update_layout(title=title, height=280, margin=dict(l=10, r=10, t=40, b=10),
-                      showlegend=False, template="plotly_dark",
-                      paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(255,255,255,0.03)")
-    st.plotly_chart(fig, use_container_width=True)
+                      showlegend=False,
+                      paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(128,128,128,0.08)")
+    st.plotly_chart(fig, use_container_width=True, theme="streamlit")
 
 
 # ---------------- Sidebar (ثابت، مش جوه الـ fragment) ----------------
