@@ -149,7 +149,10 @@ def write_batch(batch_df, batch_id):
         valid = received - rejected
 
         if rejected:
-            (rejected_df.select(c("reason"), F.coalesce(c("raw_json"), F.lit("")).alias("raw_message"))
+            (rejected_df.select(c("reason"),
+                                c("patient_id"),
+                                c("event_type"),
+                                F.coalesce(c("raw_json"), F.lit("")).alias("raw_message"))
                 .write.mode("append").jdbc(JDBC_URL, "rejected_events", properties=DB_PROPS))
 
         vitals = (valid_df.filter(c("event_type") == "vital")

@@ -56,6 +56,8 @@ CREATE INDEX IF NOT EXISTS idx_lab_time ON lab_results (patient_id, metric, resu
 CREATE TABLE IF NOT EXISTS rejected_events (
     id SERIAL PRIMARY KEY,
     received_at TIMESTAMPTZ DEFAULT now(),
+    patient_id TEXT,
+    event_type TEXT,
     reason TEXT NOT NULL,
     raw_message TEXT
 );
