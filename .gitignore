@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.pyc
+
+# البيئة الافتراضية (مهم جداً)
+venv/
+.venv/
+
+# أسرار
+.env
+
+# IDE وأدوات
+.vscode/
+.idea/
+.claude/
+.agents/
+
+# Spark
+checkpoint/
+spark-warehouse/
+
+# Docker / Postgres
+pgdata/
+
+# نظام التشغيل
+.DS_Store
+Thumbs.db
