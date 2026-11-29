@@ -20,6 +20,7 @@ services:
 
   postgres:
     image: postgres:15
+    shm_size: 256mb
     environment:
       POSTGRES_USER: monitor
       POSTGRES_PASSWORD: monitor123
@@ -29,6 +30,7 @@ services:
     volumes:
       - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql
       - pgdata:/var/lib/postgresql/data
+
   spark:
     image: apache/spark:3.5.1-python3
     depends_on: [kafka, postgres]
@@ -37,5 +39,23 @@ services:
     volumes:
       - ./spark:/app
     command: ["sleep", "infinity"]
+
+  # Data warehouse ETL: operational tables -> star schema (dwh.*), every 10 seconds
+  etl:
+    image: python:3.11-slim
+    depends_on: [postgres]
+    working_dir: /app
+    volumes:
+      - ./dwh:/app
+    environment:
+      DB_HOST: postgres
+      DB_PORT: "5432"
+      DB_NAME: patients
+      DB_USER: monitor
+      DB_PASSWORD: monitor123
+      ETL_INTERVAL: "10"
+    command: ["sh", "-c", "pip install --no-cache-dir psycopg2-binary && python -u /app/etl.py"]
+    restart: unless-stopped
+
 volumes:
   pgdata:

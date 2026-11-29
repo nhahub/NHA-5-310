@@ -145,7 +145,7 @@ def main():
     tick = 0
     while True:
         tick += 1
-        events = [generate_vital(random.choice(PATIENTS))]
+        events = [generate_vital(PATIENTS[tick % len(PATIENTS)])]
         if tick % 5 == 0:
             events.append(generate_nursing(random.choice(PATIENTS)))
         if tick % 20 == 0:

@@ -5,13 +5,20 @@ from pyspark.sql.types import StructType, StructField, StringType, DoubleType, I
 KAFKA_SERVER = "kafka:29092"
 TOPIC = "patient_vitals"
 JDBC_URL = "jdbc:postgresql://postgres:5432/patients"
-DB_PROPS = {"user": "monitor", "password": "monitor123", "driver": "org.postgresql.Driver"}
+DB_PROPS = {
+    "user": "monitor",
+    "password": "monitor123",
+    "driver": "org.postgresql.Driver",
+    "tcpKeepAlive": "true",
+    "socketTimeout": "60"
+}
 SUPPORTED_SCHEMA = 1
 TS_FMT = "yyyy-MM-dd HH:mm:ss"
 LAB_UNITS = {"ANC": "cells/uL", "WBC": "10^3/uL", "HGB": "g/dL", "PLT": "10^3/uL"}
 
 spark = (SparkSession.builder.appName("PatientMonitoring")
          .config("spark.sql.session.timeZone", "UTC")
+         .config("spark.sql.shuffle.partitions", "2")
          .getOrCreate())
 spark.sparkContext.setLogLevel("WARN")
 
@@ -128,7 +135,7 @@ def save(df_, staging, target, cols):
     """يكتب في staging وينقل لـ target مع ON CONFLICT DO NOTHING. يرجّع عدد الصفوف الجديدة فعلاً."""
     if not df_.head(1):
         return 0
-    (df_.dropDuplicates(["event_id"]).write.mode("overwrite").option("truncate", "true")
+    (df_.dropDuplicates(["event_id"]).coalesce(1).write.mode("overwrite").option("truncate", "true")
         .jdbc(JDBC_URL, staging, properties=DB_PROPS))
     col_list = ", ".join(cols)
     return run_sql(f"INSERT INTO {target} ({col_list}) SELECT {col_list} FROM {staging} "
@@ -149,7 +156,7 @@ def write_batch(batch_df, batch_id):
         valid = received - rejected
 
         if rejected:
-            (rejected_df.select(c("reason"),
+            (rejected_df.coalesce(1).select(c("reason"),
                                 c("patient_id"),
                                 c("event_type"),
                                 F.coalesce(c("raw_json"), F.lit("")).alias("raw_message"))
@@ -195,7 +202,7 @@ def write_batch(batch_df, batch_id):
 query = (tagged.writeStream
          .foreachBatch(write_batch)
          .option("checkpointLocation", "/tmp/checkpoint")
-         .trigger(processingTime="2 seconds")
+         .trigger(processingTime="5 seconds")
          .start())
 
 query.awaitTermination()

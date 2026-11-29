@@ -130,7 +130,10 @@ def live(patient, n_readings):
     alerts = query("""SELECT patient_id, reading_time, detected_risk
                       FROM patient_readings WHERE alert_status = TRUE
                       ORDER BY reading_time DESC LIMIT 10""")
-    rejected = query("""SELECT received_at, patient_id, event_type, reason
+    rejected = query("""SELECT received_at,
+                               CASE WHEN reason IN ('unknown_patient', 'missing_patient_or_session')
+                                    THEN 'UNKNOWN' ELSE patient_id END AS patient_id,
+                               event_type, reason
                         FROM rejected_events ORDER BY id DESC LIMIT 10""")
     cnt = dict(zip(counters["metric"], counters["value"]))
 
