@@ -1,0 +1,32 @@
+{
+  "name": "Chemo Monitoring Dark",
+  "dataColors": ["#38bdf8", "#22c55e", "#f59e0b", "#ef4444", "#a78bfa", "#14b8a6", "#f472b6", "#94a3b8"],
+  "background": "#0e2740",
+  "foreground": "#e5e7eb",
+  "tableAccent": "#38bdf8",
+  "good": "#22c55e",
+  "neutral": "#f59e0b",
+  "bad": "#ef4444",
+  "maximum": "#ef4444",
+  "center": "#f59e0b",
+  "minimum": "#22c55e",
+  "visualStyles": {
+    "*": {
+      "*": {
+        "background": [
+          { "show": true, "color": { "solid": { "color": "#0e2740" } }, "transparency": 10 }
+        ],
+        "border": [
+          { "show": true, "color": { "solid": { "color": "#1f3b57" } }, "radius": 10 }
+        ]
+      }
+    },
+    "page": {
+      "*": {
+        "background": [
+          { "color": { "solid": { "color": "#0a1220" } }, "transparency": 0 }
+        ]
+      }
+    }
+  }
+}

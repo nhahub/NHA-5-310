@@ -1,0 +1,61 @@
+services:
+  zookeeper:
+    image: confluentinc/cp-zookeeper:7.5.0
+    environment:
+      ZOOKEEPER_CLIENT_PORT: 2181
+
+  kafka:
+    image: confluentinc/cp-kafka:7.5.0
+    depends_on: [zookeeper]
+    ports:
+      - "9092:9092"
+    environment:
+      KAFKA_BROKER_ID: 1
+      KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:29092,PLAINTEXT_HOST://localhost:9092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,PLAINTEXT_HOST:PLAINTEXT
+      KAFKA_LISTENERS: PLAINTEXT://0.0.0.0:29092,PLAINTEXT_HOST://0.0.0.0:9092
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+
+  postgres:
+    image: postgres:15
+    shm_size: 256mb
+    environment:
+      POSTGRES_USER: monitor
+      POSTGRES_PASSWORD: monitor123
+      POSTGRES_DB: patients
+    ports:
+      - "5432:5432"
+    volumes:
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql
+      - pgdata:/var/lib/postgresql/data
+
+  spark:
+    image: apache/spark:3.5.1-python3
+    depends_on: [kafka, postgres]
+    user: root
+    working_dir: /app
+    volumes:
+      - ./spark:/app
+    command: ["sleep", "infinity"]
+
+  # Data warehouse ETL: operational tables -> star schema (dwh.*), every 10 seconds
+  etl:
+    image: python:3.11-slim
+    depends_on: [postgres]
+    working_dir: /app
+    volumes:
+      - ./dwh:/app
+    environment:
+      DB_HOST: postgres
+      DB_PORT: "5432"
+      DB_NAME: patients
+      DB_USER: monitor
+      DB_PASSWORD: monitor123
+      ETL_INTERVAL: "10"
+    command: ["sh", "-c", "pip install --no-cache-dir psycopg2-binary && python -u /app/etl.py"]
+    restart: unless-stopped
+
+volumes:
+  pgdata:
