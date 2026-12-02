@@ -228,7 +228,7 @@ Reads only the warehouse. Tabs: risk overview, vitals, laboratory, symptoms, pip
 1. Open Power BI Desktop and choose **Get data → PostgreSQL**.
 2. Server `localhost:5432`, database `patients`, mode **Import**.
 3. Select the `dwh` views listed above (and `dim_patient` if you want a patient dimension).
-4. Open `powerbi/Patient Monitoring.pbix`, or load `powerbi_theme.json` through **View → Themes → Browse for themes** in a new report.
+4. Open `Patient Monitoring.pbix`, or load `powerbi_theme.json` through **View → Themes → Browse for themes** in a new report.
 5. Press **Home → Refresh** to load fresh data.
 
 Report pages: Risk Overview, Vitals, Symptoms, Pipeline, Laboratory. The patient slicer filters all pages through relationships from `vw_patient_risk_summary[patient_id]`.
