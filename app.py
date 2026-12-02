@@ -10,7 +10,7 @@ DB = dict(host="localhost", port=5432, dbname="patients",
 
 COLORS = {"Normal": "#22c55e", "Warning": "#f59e0b", "Critical": "#ef4444", "None": "#9ca3af"}
 ICONS = {"Normal": "🟢", "Warning": "🟡", "Critical": "🔴"}
-TABLE_H = 320  # ارتفاع ثابت للجداول عشان متتنطش وتختفي
+TABLE_H = 320  # ارتفاع ثابت للجداول
 
 # ---------------- Style + Background ----------------
 # مفيش أي لون ثابت للخلفية أو الكلام هنا: الخلفية والنص بيجوا من ثيم Streamlit نفسه
@@ -29,7 +29,7 @@ st.markdown("""
     background-repeat: repeat, repeat, no-repeat;
 }
 header[data-testid="stHeader"] {background: transparent;}
-.block-container {padding-top: 1.5rem; position: relative; z-index: 1;}
+.block-container {padding-top: 1.5rem; position: relative;}  /* من غير z-index عشان الـ fullscreen بتاع الجداول يطلع فوق الـ header */
 
 /* ===== منع الاختفاء/الشفافية وقت الـ refresh ===== */
 div[data-stale="true"], .stale-element, [data-testid="stale-element"] {
@@ -53,6 +53,11 @@ div[data-stale="true"], .stale-element, [data-testid="stale-element"] {
        font-size: 13px; border: 1px solid rgba(128,128,128,.28);}
 </style>
 """, unsafe_allow_html=True)
+
+
+def show_table(df, **kwargs):
+    """جدول بارتفاع ثابت."""
+    st.dataframe(df, use_container_width=True, hide_index=True, height=TABLE_H, **kwargs)
 
 
 def query(sql, params=None):
@@ -228,16 +233,30 @@ def live(patient, n_readings):
     t1, t2 = st.columns(2)
     with t1:
         st.subheader("🚨 Recent Alerts")
-        st.dataframe(alerts, use_container_width=True, hide_index=True, height=TABLE_H)
+        show_table(alerts)
     with t2:
         st.subheader("🚫 Recent Rejected Events")
-        st.dataframe(rejected, use_container_width=True, hide_index=True, height=TABLE_H)
+        show_table(rejected)
 
     st.subheader(f"📋 History: {patient}")
     history_view = (hist.sort_values("reading_time", ascending=False)
                     .drop(columns=["id", "schema_version", "event_type",
                                    "published_at", "stored_at"]))
-    st.dataframe(history_view, use_container_width=True, hide_index=True, height=TABLE_H)
+    show_table(history_view, column_config={
+        "event_id": st.column_config.TextColumn(width=150),
+        "patient_id": st.column_config.TextColumn(width=75),
+        "session_id": st.column_config.TextColumn(width=95),
+        "source_id": st.column_config.TextColumn(width=130),
+        "reading_time": st.column_config.DatetimeColumn(width=160, format="YYYY-MM-DD HH:mm:ss"),
+        "temperature": st.column_config.NumberColumn(width=100),
+        "heart_rate": st.column_config.NumberColumn(width=90),
+        "systolic_bp": st.column_config.NumberColumn(width=95),
+        "diastolic_bp": st.column_config.NumberColumn(width=100),
+        "oxygen_level": st.column_config.NumberColumn(width=105),
+        "risk_level": st.column_config.TextColumn(width=85),
+        "alert_status": st.column_config.CheckboxColumn(width=90),
+        "detected_risk": st.column_config.TextColumn(width="large"),
+    })
 
 
 live(patient, n_readings)

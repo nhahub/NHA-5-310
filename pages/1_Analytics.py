@@ -27,9 +27,10 @@ st.markdown("""
         url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'><path d='M50 20h20v30h30v20H70v30H50V70H20V50h30z' fill='white' fill-opacity='0.025'/></svg>");
     background-repeat: repeat, repeat;
 }
+/* header زجاجي (blur) بدل الأسود */
 header[data-testid="stHeader"] {background: transparent;}
 section[data-testid="stSidebar"] {background: rgba(8, 15, 28, .88);}
-.block-container {padding-top: 1.5rem; position: relative; z-index: 1;}
+.block-container {padding-top: 1.5rem; position: relative;}
 div[data-testid="stMetric"] {background: rgba(255,255,255,.07); border-radius: 12px;
     padding: 12px 16px; border-left: 5px solid #38bdf8; box-shadow: 0 4px 14px rgba(0,0,0,.25);}
 </style>
@@ -161,8 +162,19 @@ with tab_risk:
         show(style(fig, 360))
 
         st.subheader("Patient risk summary")
-        summary = q("SELECT * FROM dwh.vw_patient_risk_summary WHERE patient_id = ANY(%(pat)s) "
-                    "ORDER BY critical_pct DESC", P)
+        # محسوب من vw_vitals_enriched عشان يتأثر بالـ Time window (الـ view الجاهز تراكمي من الأول)
+        summary = q(f"""SELECT patient_id,
+                               count(*) AS readings,
+                               count(*) FILTER (WHERE risk_level = 'Normal')   AS normal_readings,
+                               count(*) FILTER (WHERE risk_level = 'Warning')  AS warning_readings,
+                               count(*) FILTER (WHERE risk_level = 'Critical') AS critical_readings,
+                               round(100.0 * count(*) FILTER (WHERE risk_level = 'Critical') / count(*), 2) AS critical_pct,
+                               round(avg(temperature), 2)  AS avg_temperature,
+                               round(avg(heart_rate), 1)   AS avg_heart_rate,
+                               round(avg(oxygen_level), 1) AS avg_oxygen,
+                               max(reading_time)           AS last_reading_time
+                        FROM dwh.vw_vitals_enriched WHERE {W}
+                        GROUP BY 1 ORDER BY critical_pct DESC""", P)
         st.dataframe(summary, use_container_width=True, hide_index=True)
 
 # ================================================================ VITALS
