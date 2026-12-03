@@ -27,16 +27,10 @@ st.markdown("""
         url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'><path d='M50 20h20v30h30v20H70v30H50V70H20V50h30z' fill='white' fill-opacity='0.025'/></svg>");
     background-repeat: repeat, repeat;
 }
-<<<<<<< HEAD
 /* header زجاجي (blur) بدل الأسود */
 header[data-testid="stHeader"] {background: transparent;}
 section[data-testid="stSidebar"] {background: rgba(8, 15, 28, .88);}
 .block-container {padding-top: 1.5rem; position: relative;}
-=======
-header[data-testid="stHeader"] {background: transparent;}
-section[data-testid="stSidebar"] {background: rgba(8, 15, 28, .88);}
-.block-container {padding-top: 1.5rem; position: relative; z-index: 1;}
->>>>>>> 60a92950a1bfc31a7a49e368f8d1285da8651484
 div[data-testid="stMetric"] {background: rgba(255,255,255,.07); border-radius: 12px;
     padding: 12px 16px; border-left: 5px solid #38bdf8; box-shadow: 0 4px 14px rgba(0,0,0,.25);}
 </style>
@@ -168,7 +162,6 @@ with tab_risk:
         show(style(fig, 360))
 
         st.subheader("Patient risk summary")
-<<<<<<< HEAD
         # محسوب من vw_vitals_enriched عشان يتأثر بالـ Time window (الـ view الجاهز تراكمي من الأول)
         summary = q(f"""SELECT patient_id,
                                count(*) AS readings,
@@ -182,10 +175,6 @@ with tab_risk:
                                max(reading_time)           AS last_reading_time
                         FROM dwh.vw_vitals_enriched WHERE {W}
                         GROUP BY 1 ORDER BY critical_pct DESC""", P)
-=======
-        summary = q("SELECT * FROM dwh.vw_patient_risk_summary WHERE patient_id = ANY(%(pat)s) "
-                    "ORDER BY critical_pct DESC", P)
->>>>>>> 60a92950a1bfc31a7a49e368f8d1285da8651484
         st.dataframe(summary, use_container_width=True, hide_index=True)
 
 # ================================================================ VITALS
