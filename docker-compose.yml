@@ -43,7 +43,7 @@ services:
 
   # Data warehouse ETL: operational tables -> star schema (dwh.*), every 10 seconds
   etl:
-    image: python:3.11-slim
+    build: ./dwh
     depends_on: [postgres]
     working_dir: /app
     volumes:
@@ -55,7 +55,7 @@ services:
       DB_USER: monitor
       DB_PASSWORD: monitor123
       ETL_INTERVAL: "10"
-    command: ["sh", "-c", "pip install --no-cache-dir psycopg2-binary && python -u /app/etl.py"]
+    command: ["python", "-u", "/app/etl.py"]
     restart: unless-stopped
 
 volumes:
