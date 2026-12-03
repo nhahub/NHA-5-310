@@ -10,7 +10,11 @@ DB = dict(host="localhost", port=5432, dbname="patients",
 
 COLORS = {"Normal": "#22c55e", "Warning": "#f59e0b", "Critical": "#ef4444", "None": "#9ca3af"}
 ICONS = {"Normal": "🟢", "Warning": "🟡", "Critical": "🔴"}
+<<<<<<< HEAD
 TABLE_H = 320  # ارتفاع ثابت للجداول
+=======
+TABLE_H = 320  # ارتفاع ثابت للجداول عشان متتنطش وتختفي
+>>>>>>> 60a92950a1bfc31a7a49e368f8d1285da8651484
 
 # ---------------- Style + Background ----------------
 # مفيش أي لون ثابت للخلفية أو الكلام هنا: الخلفية والنص بيجوا من ثيم Streamlit نفسه
@@ -29,7 +33,11 @@ st.markdown("""
     background-repeat: repeat, repeat, no-repeat;
 }
 header[data-testid="stHeader"] {background: transparent;}
+<<<<<<< HEAD
 .block-container {padding-top: 1.5rem; position: relative;}  /* من غير z-index عشان الـ fullscreen بتاع الجداول يطلع فوق الـ header */
+=======
+.block-container {padding-top: 1.5rem; position: relative; z-index: 1;}
+>>>>>>> 60a92950a1bfc31a7a49e368f8d1285da8651484
 
 /* ===== منع الاختفاء/الشفافية وقت الـ refresh ===== */
 div[data-stale="true"], .stale-element, [data-testid="stale-element"] {
@@ -55,11 +63,14 @@ div[data-stale="true"], .stale-element, [data-testid="stale-element"] {
 """, unsafe_allow_html=True)
 
 
+<<<<<<< HEAD
 def show_table(df, **kwargs):
     """جدول بارتفاع ثابت."""
     st.dataframe(df, use_container_width=True, hide_index=True, height=TABLE_H, **kwargs)
 
 
+=======
+>>>>>>> 60a92950a1bfc31a7a49e368f8d1285da8651484
 def query(sql, params=None):
     conn = psycopg2.connect(**DB)
     try:
@@ -233,15 +244,23 @@ def live(patient, n_readings):
     t1, t2 = st.columns(2)
     with t1:
         st.subheader("🚨 Recent Alerts")
+<<<<<<< HEAD
         show_table(alerts)
     with t2:
         st.subheader("🚫 Recent Rejected Events")
         show_table(rejected)
+=======
+        st.dataframe(alerts, use_container_width=True, hide_index=True, height=TABLE_H)
+    with t2:
+        st.subheader("🚫 Recent Rejected Events")
+        st.dataframe(rejected, use_container_width=True, hide_index=True, height=TABLE_H)
+>>>>>>> 60a92950a1bfc31a7a49e368f8d1285da8651484
 
     st.subheader(f"📋 History: {patient}")
     history_view = (hist.sort_values("reading_time", ascending=False)
                     .drop(columns=["id", "schema_version", "event_type",
                                    "published_at", "stored_at"]))
+<<<<<<< HEAD
     show_table(history_view, column_config={
         "event_id": st.column_config.TextColumn(width=150),
         "patient_id": st.column_config.TextColumn(width=75),
@@ -257,6 +276,9 @@ def live(patient, n_readings):
         "alert_status": st.column_config.CheckboxColumn(width=90),
         "detected_risk": st.column_config.TextColumn(width="large"),
     })
+=======
+    st.dataframe(history_view, use_container_width=True, hide_index=True, height=TABLE_H)
+>>>>>>> 60a92950a1bfc31a7a49e368f8d1285da8651484
 
 
 live(patient, n_readings)
