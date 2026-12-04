@@ -156,9 +156,11 @@ with tab_risk:
                             round(100.0 * count(*) FILTER (WHERE risk_level = 'Critical') / count(*), 1) AS critical_pct
                      FROM dwh.vw_vitals_enriched WHERE {W} GROUP BY 1, 2""", P)
         pivot = heat.pivot(index="patient_id", columns="hour_24", values="critical_pct")
+        pivot = pivot.reindex(columns=range(24))  # كل الساعات 0-23 (الفاضي يفضل فاضي)
         fig = px.imshow(pivot, aspect="auto", color_continuous_scale="Reds",
                         labels=dict(x="Hour of day (UTC)", y="Patient", color="Critical %"),
                         title="Critical readings (%) by patient and hour of day")
+        fig.update_xaxes(type="category")  # كل ساعة عمود مستقل
         show(style(fig, 360))
 
         st.subheader("Patient risk summary")
